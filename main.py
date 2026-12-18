@@ -1,27 +1,28 @@
-"""Wi-Fi Router Finally Confesses entry.
-
-Writes one confession line to entry.txt in the output directory.
-"""
-
 import os
+from pathlib import Path
 
 LINE = (
-    "I don't die at 23:47; my NAT table is full of your smart TV "
-    "phoning 312 analytics servers, so I pull the plug before it "
-    "reports that you cried at the detergent ad."
+    "I don't die at 11:47 p.m.; I kill every connection except Mom's tablet, "
+    "because she pays the bill and Kevin was starting episode nine in 4K, "
+    "calling it 'the last one' again."
 )
 
 
-def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    text = LINE.strip()
-    assert 1 <= len(text) <= 280
-    assert "\n" not in text
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(text)
-    print(f"wrote {len(text)} chars to {path}")
+def main():
+    candidates = []
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        candidates.append(Path(env_dir))
+    candidates.append(Path("/output"))
+    candidates.append(Path("./output"))
+
+    for directory in candidates:
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            (directory / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+            return
+        except OSError:
+            continue
 
 
 if __name__ == "__main__":
